@@ -14,7 +14,16 @@ cleanup() {
   rm -rf "/tmp/claude-notify-${sid}.pid" "/tmp/claude-stopped-${sid}" "/tmp/claude-running-${sid}" \
     "/tmp/claude-taskturn-${sid}" "/tmp/claude-stop-${sid}.pid" "$CLAUDE_SOUNDS_OFF"
 }
-trap cleanup EXIT
+# The tests need the sound on. Keep the mute of the user.
+saved=$(mktemp -d)
+cp /tmp/claude-mute "$saved/" 2>/dev/null
+restore() {
+  cleanup
+  rm -f /tmp/claude-mute
+  cp "$saved/claude-mute" /tmp/ 2>/dev/null
+  rm -rf "$saved"
+}
+trap restore EXIT
 cleanup
 rm -f /tmp/claude-mute
 
