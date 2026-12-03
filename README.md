@@ -51,11 +51,11 @@ PreToolUse: replaces /home/user/.claude/hooks/cancel-waiting.sh
 
 ## Sounds
 
-| Event | Sound |
-| --- | --- |
-| Claude completes the answer (`Stop`) | `warcraft2_wahoo.wav` |
-| Claude waits for you (`Notification`) | `warcraft2_awaiting_orders.wav` |
-| Claude waits for you 60 seconds more | `warcraft2_sire.wav` |
+| Name | Event | Sound |
+| --- | --- | --- |
+| `completion` | Claude completes the answer (`Stop`) | `warcraft2_wahoo.wav` |
+| `waiting1` | Claude waits for you (`Notification`) | `warcraft2_awaiting_orders.wav` |
+| `waiting2` | Claude waits for you 60 seconds more | `warcraft2_sire.wav` |
 
 The sounds are from the game Warcraft II. Blizzard Entertainment owns the
 copyright of the sound files, and the MIT License of this repository does not
@@ -97,6 +97,19 @@ the sound, and the next notification or tool use cancels it. Set
 ~/.claude/hooks/sound.sh 45         # mute for 45 minutes
 ~/.claude/hooks/sound.sh vol 0.15   # volume between 0 and 1
 ~/.claude/hooks/sound.sh status     # show the state
+~/.claude/hooks/sound.sh -completion            # turn off one sound
+~/.claude/hooks/sound.sh +completion -waiting2  # turn on and off sounds
+```
+
+The mute and the volume are in `/tmp`, so a reboot removes them. The sounds
+that you turn off stay off after a reboot. `sound.sh` writes their names, one
+for each line, to the `klaude-sounds-off` file in the profile directory, for
+example `~/.claude/klaude-sounds-off`. You can also edit this file. The
+installer does not change it. To play only the sounds that tell that Claude
+waits for you:
+
+```sh
+~/.claude/hooks/sound.sh -completion
 ```
 
 Run `hooks/test-sound.sh` to check the mute and volume logic and

@@ -4,13 +4,15 @@
 set -u
 cd "$(dirname "$0")"
 export CLAUDE_PLAY_DRYRUN=1
+# Keep the sound selection of the user: the tests use their own file.
+export CLAUDE_SOUNDS_OFF="/tmp/claude-test-sounds-off-$$"
 
 sid="test-hooks-$$"
 cleanup() {
   [ -f "/tmp/claude-notify-${sid}.pid" ] && kill "$(cat "/tmp/claude-notify-${sid}.pid")" 2>/dev/null
   [ -f "/tmp/claude-stop-${sid}.pid" ] && kill "$(cat "/tmp/claude-stop-${sid}.pid")" 2>/dev/null
   rm -rf "/tmp/claude-notify-${sid}.pid" "/tmp/claude-stopped-${sid}" "/tmp/claude-running-${sid}" \
-    "/tmp/claude-taskturn-${sid}" "/tmp/claude-stop-${sid}.pid"
+    "/tmp/claude-taskturn-${sid}" "/tmp/claude-stop-${sid}.pid" "$CLAUDE_SOUNDS_OFF"
 }
 trap cleanup EXIT
 cleanup
@@ -66,6 +68,9 @@ main UserPromptSubmit ',"prompt":"hello"' | ./cancel-waiting.sh
 [ -f "/tmp/claude-taskturn-${sid}" ] && ok "a user prompt clears the task turn mark"
 out=$(main Stop ',"background_tasks":[]' | ./notify-stop.sh "$wav")
 case "$out" in *wahoo*) ;; *) ok "Stop in a user turn plays at once" ;; esac
+echo completion >"$CLAUDE_SOUNDS_OFF"
+[ -n "$(main Stop ',"background_tasks":[]' | ./notify-stop.sh "$wav")" ] && ok "Stop must be silent when completion is off"
+rm -f "$CLAUDE_SOUNDS_OFF"
 rm -f "$capture"
 
 # cancel-waiting.sh: subagent tool use must not touch the session state
@@ -91,8 +96,13 @@ sleep 1
 main Notification ',"notification_type":"idle_prompt"' | ./notify-waiting.sh >"$capture"
 sleep 1
 grep -q awaiting_orders "$capture" || ok "main Notification plays awaiting orders (got '$(cat "$capture")')"
-rm -f "$capture"
 [ -f "/tmp/claude-notify-${sid}.pid" ] || ok "main Notification starts the reminder"
+echo waiting1 >"$CLAUDE_SOUNDS_OFF"
+main Notification ',"notification_type":"idle_prompt"' | ./notify-waiting.sh >"$capture"
+sleep 1
+[ -s "$capture" ] && ok "Notification must be silent when waiting1 is off"
+[ -f "/tmp/claude-notify-${sid}.pid" ] || ok "Notification starts the reminder when waiting1 is off"
+rm -f "$CLAUDE_SOUNDS_OFF" "$capture"
 
 [ "$fail" = 0 ] && echo "all hook tests passed"
 exit "$fail"

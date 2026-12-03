@@ -43,16 +43,16 @@ if [ -f "$pidfile" ]; then
 fi
 
 speak() {
-  "$HERE/play.sh" "$1"
+  "$HERE/play.sh" "$1" "$2"
 }
 
-speak "$HERE/../assets/warcraft2_awaiting_orders.wav" &
+speak waiting1 "$HERE/../assets/warcraft2_awaiting_orders.wav" &
 
 (
   sleep 60
   [ -f "/tmp/claude-stopped-${session_id}" ] && exit 0
   tool_running && exit 0
-  speak "$HERE/../assets/warcraft2_sire.wav"
+  speak waiting2 "$HERE/../assets/warcraft2_sire.wav"
   rm -f "$pidfile"
 ) &
 echo $! > "$pidfile"

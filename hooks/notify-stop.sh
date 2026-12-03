@@ -21,12 +21,12 @@ if [ -f "$taskturn" ]; then
   (
     sleep "${CLAUDE_STOP_GRACE:-3}"
     rm -f "$stoppid"
-    "$HERE/play.sh" "$1"
+    "$HERE/play.sh" completion "$1"
   ) &
   echo $! > "$stoppid"
   disown 2>/dev/null || true
   exit 0
 fi
 
-"$HERE/play.sh" "$1"
+"$HERE/play.sh" completion "$1"
 exit 0
